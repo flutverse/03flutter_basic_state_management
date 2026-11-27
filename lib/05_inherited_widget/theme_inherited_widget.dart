@@ -1,46 +1,63 @@
 import 'package:flutter/material.dart';
+// Imports Flutter Material Design widgets (here mainly providing `Color` and `InheritedWidget`)
 
-/// [AppThemeConfig] হলো ডেটা ক্লাস যা আমরা উইজেট ট্রিতে শেয়ার করতে চাই।
 class AppThemeConfig {
+  // Plain immutable data class holding the theme properties shared down the widget tree
   final Color primaryColor;
+  // Main accent/primary color for the current theme
   final String appTitle;
+  // Application title string shared with descendants
   final bool isDarkMode;
+  // Boolean flag indicating whether dark mode is active
 
   const AppThemeConfig({
+    // Const constructor so instances with constant values can be created efficiently
     required this.primaryColor,
+    // Requires a `Color` for `primaryColor`
     required this.appTitle,
+    // Requires a `String` for `appTitle`
     required this.isDarkMode,
+    // Requires a `bool` for `isDarkMode`
   });
 }
 
-/// [ThemeInheritedWidget] উইজেট ট্রির যেকোনো গভীরতার চাইল্ডকে কনস্ট্রাক্টর প্রপ-ড্রিলিং ছাড়াই
-/// সরাসরি ডেটা অ্যাক্সেস এবং পরিবর্তন নোটিফাই করার ক্ষমতা দেয়।
 class ThemeInheritedWidget extends InheritedWidget {
+  // Custom `InheritedWidget` that shares `config` and `onToggleTheme` with descendant widgets via `context`
   final AppThemeConfig config;
+  // Current theme configuration object passed down the tree
   final VoidCallback onToggleTheme;
+  // Callback function passed down so descendants can request a theme toggle
 
   const ThemeInheritedWidget({
+    // Constructor for `ThemeInheritedWidget`
     super.key,
+    // Passes optional widget key to `InheritedWidget`
     required this.config,
+    // Requires an `AppThemeConfig` instance
     required this.onToggleTheme,
+    // Requires a callback to toggle the theme
     required super.child,
+    // Requires the descendant widget subtree (`child`) that can read this inherited data
   });
 
-  /// সুবিধাজনক কনভেনশন মেথড: .of(context)
-  /// `dependOnInheritedWidgetOfExactType` চাইল্ডকে রেজিস্টার করে,
-  /// যেন updateShouldNotify সত্য হলে সেই চাইল্ড স্বয়ংক্রিয়ভাবে rebuild হয়।
   static ThemeInheritedWidget of(BuildContext context) {
+    // Convention helper method allowing descendants to write `ThemeInheritedWidget.of(context)`
     final ThemeInheritedWidget? result = context
+        // Looks up the nearest `ThemeInheritedWidget` above `context` in the widget tree
         .dependOnInheritedWidgetOfExactType<ThemeInheritedWidget>();
+        // Registers `context`'s widget as a dependent so it rebuilds when `updateShouldNotify` returns `true`
     assert(result != null, 'No ThemeInheritedWidget found in context');
+    // Fails fast during development with a clear error message if no `ThemeInheritedWidget` exists above `context`
     return result!;
+    // Returns the non-null `ThemeInheritedWidget` instance
   }
 
-  /// ফ্রেমওয়ার্ককে নির্ধারণ করতে সাহায্য করে চাইল্ড উইজেটগুলোর রি-বিল্ড হওয়া প্রয়োজন কিনা।
   @override
   bool updateShouldNotify(ThemeInheritedWidget oldWidget) {
-    // যদি কনফিগ পরিবর্তন হয়ে থাকে, কেবল তখনই রি-বিল্ড হবে
+    // Tells Flutter whether dependent widgets should rebuild when a new `ThemeInheritedWidget` replaces `oldWidget`
     return config.isDarkMode != oldWidget.config.isDarkMode ||
+        // Returns `true` if dark mode changed
         config.primaryColor != oldWidget.config.primaryColor;
+        // Or returns `true` if `primaryColor` changed (avoids rebuilding if only unrelated wrapper changes occur)
   }
 }
